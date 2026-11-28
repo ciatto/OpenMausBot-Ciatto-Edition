@@ -1,0 +1,25 @@
+{
+  "id": "ciatto-evergreen-versions",
+  "name": "CIATTO Evergreen Versions",
+  "version": "1.0.0",
+  "description": "Upgrade CIATTO runtimes, dependencies and PostgreSQL19 only after official release, compatibility, vulnerability, capacity, canary and rollback gates.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "atualizar dependências",
+    "versão recente",
+    "versões recentes",
+    "atualização de runtime",
+    "PostgreSQL 19",
+    "upgrade de Go",
+    "Go security update",
+    "CVE",
+    "security patch",
+    "atualizar React",
+    "atualizar Vite",
+    "upgrade de Kubernetes",
+    "latest compatible version",
+    "latest stable release",
+    "atualizar bibliotecas"
+  ],
+  "requiredCapabilities": []
+}
