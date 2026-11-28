@@ -67,9 +67,9 @@ set +e
 (
   while IFS='=' read -r name _; do case "$name" in TRIVY_*) unset "$name";; esac; done < <(env)
   cd "$tmp"
-  extra=()
-  if [[ "$mode" = image && "${image_local_id:-false}" = true ]]; then extra=(--image-src docker); fi
-  "$bin" --config "$tmp/config.yaml" "$mode" "${extra[@]}" --quiet --disable-telemetry --skip-version-check \
+  scanner_args=("$mode")
+  if [[ "$mode" = image && "${image_local_id:-false}" = true ]]; then scanner_args+=(--image-src docker); fi
+  "$bin" --config "$tmp/config.yaml" "${scanner_args[@]}" --quiet --disable-telemetry --skip-version-check \
     --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 \
     --db-repository ghcr.io/aquasecurity/trivy-db:2 --db-repository mirror.gcr.io/aquasec/trivy-db:2 \
     --ignorefile "$tmp/empty.ignore" --format template --template "@$tmp/template.tpl" \
