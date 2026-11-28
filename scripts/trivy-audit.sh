@@ -9,9 +9,10 @@ case "$(uname -s)/$(uname -m)" in
   Linux/x86_64) expected=d89bcc6510a267f11b773398cbf1be5520ce39f9e8b6633178c4487f05b7d791 ;;
   Linux/aarch64|Linux/arm64) expected=fed2c9ca7d27191ada34524b5eaf5216a845c6d6f3246143c3b475552ffe5358 ;;
   Darwin/x86_64) expected=43ae1fd02532315b44a9d0496ae06326d5a1f3496cae26499be624807813fa8c ;;
-  Darwin/arm64) expected=0ed07c205ca9ecc1065dc57b9f77adc79393bb469d9d1de9ec90c8c94ffc2f ;;
+  Darwin/arm64) expected=0ed07c205ca9ecc1065dc57b9f9f77adc79393bb469d9d1de9ec90c8c94ffc2f ;;
   *) fail "unsupported platform" ;;
 esac
+[[ "$expected" =~ ^[0-9a-f]{64}$ ]] || fail "invalid approved Trivy SHA-256 pin"
 bin="${SECURITY_GATE_TOOLS_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/ciatto-security-gate/bin}/trivy"
 if [ ! -x "$bin" ]; then bin="$(command -v trivy)" || fail "install pinned Trivy 0.74.0 via Ciatto Ops security gate"; fi
 if command -v sha256sum >/dev/null; then actual="$(sha256sum "$bin" | awk '{print $1}')"
