@@ -1,0 +1,7 @@
+# Ciatto AI broker — isolated prototype
+
+Not enabled or deployed. This is a separate Go process using the official Core OAuth SDK, not a permanent API key in the OpenMausBot runtime. The registered Ciatto Agents client has only the two AI text scopes, bound to the production AI audience. It uses a broker-only mounted credential file, coalesced SDK token renewal, TLS endpoints fixed by code, an explicit route allowlist, bounded requests and no redirects or automatic generation retry. No caller bearer or cookie is accepted.
+
+**Release blockers:** authorized secret custody; review of the workload/tenant boundary; an OpenMausBot native text-only driver that uses a Unix socket; tests with real token issuance, model listing, synchronous/SSE generation, invalid scope and expiry; scan and staged deployment. Do not mount the identity file into the runtime, agent containers or workspaces. The socket MUST be accessible only to the authorized runtime process/identity; application-wide identity is not a substitute for tenant authorization. Do not expose the socket via a Service, public proxy, port-forward or remote agent tools. No tool/vision/computer-use capability is implied by this text-only adapter. No secret values belong in this repository or logs.
+
+Go dependency is pinned to the released Core SDK tag; confirm policy and current SDK compatibility before promotion. The tests use only synthetic loopback HTTP fixtures.
