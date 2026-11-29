@@ -17,3 +17,7 @@ The separate Go worker offers fixed commands `serve` and `check`, always as UID/
 Two independent local containers using the certified graphics image and a separately compiled Go worker passed actual X11/RFB readiness, 0700 runtime directory, 0600 credential/socket, duplicate-start refusal, zero TCP listeners and graceful stop. A new image must independently pass official publication and Kubernetes lifecycle verification.
 
 The final revised worker also passed two concurrent real RFB framebuffer reads (1280x800), an ordinary SIGTERM stop and deliberate X server loss (worker exits 1 rather than reporting a live desktop). Go race tests and vet passed. The Dockerfile builds the standard-library-only worker with Go 1.27.4 pinned by public OCI index, with network disabled during compilation and tests; executable mode 0555 is explicit. Only the official rebuilt image is eligible for Kubernetes lifecycle qualification.
+
+### OCI lifecycle release correction
+
+The lifecycle build from fb9e3fd6 published a valid authenticated manifest, but independent consumer verification failed. Local image metadata shows two identical empty filesystem diff IDs created by consecutive permission-check RUN instructions; the consumer contract rejects duplicate layer digests. Consolidate both assertions into one RUN, preserving all three mode checks. Do not change the verifier or manufacture a receipt for the rejected digest. A new official image must pass authenticated manifest and full-layer transfer before Kubernetes lifecycle tests.
