@@ -279,12 +279,12 @@ CMD ["node", "/app/dist-server/cloud-home-start.js"]
 # A remote Docker client is sufficient for BYO VPS. Do not ship a daemon,
 # mount a Docker socket, or give the tenant image host privileges.
 # Verified multi-platform upstream index (linux/amd64 and linux/arm64).
-FROM docker:29.8.2-cli@sha256:35cfcf893c20f2931f4909151b5407aaaeab711277de7ce8b8f521f095d54c32 AS remote-docker-cli
+FROM docker:29.10.1-cli@sha256:4e60c31615e83523afbb59773b25d055c0da9edcd5f80a4c6a6eebad49de1a25 AS remote-docker-cli
 
 # The self-hosted server, last so a plain `docker build .` builds it.
 FROM runtime AS server
 COPY --from=remote-docker-cli /usr/local/bin/docker /usr/local/bin/docker
-RUN docker --version | grep -F '29.8.2' && ssh -V
+RUN docker --version | grep -F '29.10.1' && ssh -V
 # Exact stable releases for the two core subscription engines; their account
 # logins remain in the existing tenant data volume. ENGINES remains overridable
 # by operators. A pre-release DeepSeek Harness is intentionally not a default.
