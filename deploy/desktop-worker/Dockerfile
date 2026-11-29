@@ -11,7 +11,10 @@ RUN apt-get update \
  && useradd -u 1001 -g 1001 --create-home desktop \
  && install -d -o 1001 -g 1001 -m 0700 /data \
  && node --version && test -x /usr/bin/Xvnc && test -x /usr/bin/xdpyinfo && test -x /usr/bin/xmessage
-COPY --chown=0:0 probe.cjs /opt/ciatto-desktop/probe.cjs
+# Source checkout permissions may be restricted by the build runner umask.
+RUN install -d -o 0 -g 0 -m 0755 /opt/ciatto-desktop
+COPY --chown=0:0 --chmod=0444 probe.cjs /opt/ciatto-desktop/probe.cjs
+RUN test "$(stat -c %a /opt/ciatto-desktop)" = 755 && test "$(stat -c %a /opt/ciatto-desktop/probe.cjs)" = 444
 ENV HOME=/data
 USER 1001:1001
 HEALTHCHECK NONE
