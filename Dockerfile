@@ -276,11 +276,32 @@ USER root
 ENTRYPOINT ["/usr/bin/tini", "-s", "--"]
 CMD ["node", "/app/dist-server/cloud-home-start.js"]
 
+# A remote Docker client is sufficient for BYO VPS. Do not ship a daemon,
+# mount a Docker socket, or give the tenant image host privileges.
+# Verified multi-platform upstream index (linux/amd64 and linux/arm64).
+FROM docker:29.8.2-cli@sha256:35cfcf893c20f2931f4909151b5407aaaeab711277de7ce8b8f521f095d54c32 AS remote-docker-cli
+
 # The self-hosted server, last so a plain `docker build .` builds it.
 FROM runtime AS server
-# Optional engine CLIs baked into the image (space-separated npm packages).
-ARG ENGINES=""
-RUN if [ -n "$ENGINES" ]; then HOME=/tmp/omb-build-home npm install -g $ENGINES && rm -rf /tmp/omb-build-home /tmp/node-compile-cache; fi
+COPY --from=remote-docker-cli /usr/local/bin/docker /usr/local/bin/docker
+RUN docker --version | grep -F '29.8.2' && ssh -V
+# Exact stable releases for the two core subscription engines; their account
+# logins remain in the existing tenant data volume. ENGINES remains overridable
+# by operators. A pre-release DeepSeek Harness is intentionally not a default.
+ARG ENGINES="@anthropic-ai/claude-code@2.1.332 @openai/codex@0.172.0"
+RUN if [ -n "$ENGINES" ]; then \
+      HOME=/tmp/omb-build-home npm install -g $ENGINES \
+      && for package in $ENGINES; do \
+           case "$package" in \
+             @anthropic-ai/claude-code|@anthropic-ai/claude-code@*) cli=claude ;; \
+             @openai/codex|@openai/codex@*) cli=codex ;; \
+             @deepseek-ai/dsh|@deepseek-ai/dsh@*) cli=dsh ;; \
+             *) continue ;; \
+           esac; \
+           HOME=/tmp/omb-build-home "$cli" --version || exit 1; \
+         done \
+      && rm -rf /tmp/omb-build-home /tmp/node-compile-cache; \
+    fi
 COPY --from=build --chown=maus:maus /src/dist-native/duckdb/target ./duckdb
 COPY --from=build --chown=maus:maus /src/dist-server ./dist-server
 COPY --from=build --chown=maus:maus /src/dist ./dist
