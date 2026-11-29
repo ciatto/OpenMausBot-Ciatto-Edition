@@ -20,9 +20,10 @@ RUN apt-get update \
 # Source checkout permissions may be restricted by the build runner umask.
 RUN install -d -o 0 -g 0 -m 0755 /opt/ciatto-desktop
 COPY --chown=0:0 --chmod=0444 probe.cjs /opt/ciatto-desktop/probe.cjs
-RUN test "$(stat -c %a /opt/ciatto-desktop)" = 755 && test "$(stat -c %a /opt/ciatto-desktop/probe.cjs)" = 444
 COPY --from=lifecycle-build --chown=0:0 --chmod=0555 /desktop-worker /opt/ciatto-desktop/worker
-RUN test "$(stat -c %a /opt/ciatto-desktop)" = 755 && test "$(stat -c %a /opt/ciatto-desktop/worker)" = 555
+# Keep one validation layer: the consumer contract rejects duplicate layer digests.
+RUN test "$(stat -c %a /opt/ciatto-desktop)" = 755 && test "$(stat -c %a /opt/ciatto-desktop/worker)" = 555 \
+ && test "$(stat -c %a /opt/ciatto-desktop/probe.cjs)" = 444
 ENV HOME=/data
 USER 1001:1001
 HEALTHCHECK NONE
